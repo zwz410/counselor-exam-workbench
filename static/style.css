@@ -783,19 +783,30 @@ tr:last-child td { border-bottom: none; }
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards-grid { grid-template-columns: 1fr; }
   .detail-grid { grid-template-columns: 1fr; }
-  .chapters-layout { grid-template-columns: 1fr; }
+  .chapters-layout { grid-template-columns: minmax(0, 1fr); }
+  .chapters-layout > * { min-width: 0; max-width: 100%; }
   .chapter-sidebar {
     position: static;
     flex-direction: row;
     overflow-x: auto;
+    min-width: 0;
+    max-width: 100%;
     padding: 8px;
     gap: 6px;
+    -webkit-overflow-scrolling: touch;
   }
   .chapter-nav-btn {
     width: auto;
     white-space: nowrap;
     flex-shrink: 0;
   }
+  .chapter-doc-row {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .chapter-doc-row > div { min-width: 0; flex: 1 1 200px; }
+  .doc-article, .doc-para { min-width: 0; overflow-wrap: anywhere; }
+  .badge { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .search-input { width: 100%; }
 }
 

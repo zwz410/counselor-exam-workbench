@@ -815,6 +815,11 @@ tr:last-child td { border-bottom: none; }
   .topbar { padding: 10px 12px; gap: 10px; }
   .brand-title { font-size: 16px; }
   .kpi-grid { gap: 8px; }
+  .kpi-card { flex-wrap: wrap; padding: 10px 10px; gap: 6px; }
+  .kpi-val { font-size: 17px; }
+  .card-head { flex-wrap: wrap; gap: 8px; }
+  .card-head > div { min-width: 0; max-width: 100%; }
+  .card-meta .badge { white-space: normal; word-break: break-word; }
   .timeline-item { grid-template-columns: 1fr; gap: 4px; }
   .info-popover {
     position: fixed;

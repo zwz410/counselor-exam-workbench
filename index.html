@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>辅导员素质能力大赛备考工作台 · 航海工科特色版</title>
+  <link rel="stylesheet" href="./static/style.css?v=20261230b" />
+</head>
+<body>
+  <!-- 雾山青岚 · 水墨山水背景 -->
+  <div class="ink-landscape" aria-hidden="true">
+    <svg viewBox="0 0 1440 260" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="mistHill1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="currentColor" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="currentColor" stop-opacity="0.02"/>
+        </linearGradient>
+        <linearGradient id="mistHill2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="currentColor" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="currentColor" stop-opacity="0.05"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,260 L0,165 Q180,95 380,150 T760,120 T1160,145 T1440,115 L1440,260 Z" fill="url(#mistHill1)"/>
+      <path d="M0,260 L0,195 Q260,130 520,182 T1020,160 T1440,190 L1440,260 Z" fill="url(#mistHill2)"/>
+      <path d="M0,260 L0,222 Q340,182 680,214 T1280,196 L1440,215 L1440,260 Z" fill="currentColor" opacity="0.16"/>
+    </svg>
+  </div>
+
+  <div class="app-shell">
+    <!-- 顶部主控栏 -->
+    <header class="topbar no-print">
+      <div class="brand-group">
+        <div class="ink-seal" aria-hidden="true">精研<br />备考</div>
+        <h1 class="brand-title">辅导员素质能力大赛备考工作台</h1>
+        <button type="button" class="badge badge-brand" id="unitBadgeBtn" onclick="openProfileModal()" style="cursor:pointer;" title="点击自定义本地显示的单位与署名">高校辅导员大赛 · 航海工科特色版</button>
+        <div class="info-wrap" id="topInfoWrap">
+          <button type="button" class="info-btn" aria-label="赛制权重与架构说明" onclick="toggleInfo('topInfoWrap', event)">i</button>
+          <div class="info-popover">
+            <strong>备赛配比与数据机制</strong><br />
+            1. 权重配比：案例研讨 + 谈心谈话 60%｜基础知识笔试 25%｜中队学情盲测 15%。<br />
+            2. 双模存储：本地服务实时同步 JSON 与 Markdown；云端静态页自动存入本机浏览器并支持一键导入导出。<br />
+            3. 隐私边界：个人署名、花名册与照片仅存于当前浏览器本地存储，零网络外传。
+          </div>
+        </div>
+      </div>
+
+      <div class="brand-group">
+        <!-- 赛场限时倒计时器 -->
+        <div class="timer-box" id="timerBox">
+          <select id="timerPreset" class="select" style="height:26px;padding:0 6px;font-size:12px;" onchange="resetTimer()">
+            <option value="300">5:00 案例作答</option>
+            <option value="360" selected>6:00 谈心谈话</option>
+            <option value="600">10:00 AB角研讨</option>
+          </select>
+          <span class="timer-readout tabular-nums" id="timerReadout">06:00</span>
+          <button type="button" class="btn btn-sm" id="timerToggleBtn" onclick="toggleTimer()">开始</button>
+          <button type="button" class="btn btn-sm" onclick="resetTimer()">重置</button>
+        </div>
+
+        <input type="search" id="globalSearch" class="search-input" placeholder="检索政策、案例、法条、金句..." oninput="onGlobalSearch(this.value)" />
+        <button type="button" class="btn btn-sm" onclick="openNoteModal()">+ 复盘卡片</button>
+        <button type="button" class="btn btn-sm" onclick="switchTab('a4')">候考 A4 打印</button>
+        <button type="button" class="btn btn-sm" onclick="exportProgressJson()">导出进度</button>
+        <button type="button" class="btn btn-sm" onclick="document.getElementById('progressFileInput').click()">导入进度</button>
+        <input type="file" id="progressFileInput" accept=".json" style="display:none;" onchange="importProgressJson(this.files)" />
+        <button type="button" class="btn btn-sm" id="themeBtn" onclick="toggleTheme()" aria-label="切换素白日读与玄青夜读">玄青夜读</button>
+      </div>
+    </header>
+
+    <!-- 关键指标卡 -->
+    <section class="kpi-grid no-print">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">案例研讨与谈心核心卡</div>
+          <div class="kpi-val tabular-nums" id="kpiCaseTalk">18</div>
+        </div>
+        <span class="badge badge-brand">权重 60%</span>
+      </div>
+      <div class="kpi-card tone-teal">
+        <div>
+          <div class="kpi-label">政策与校情默背掌握</div>
+          <div class="kpi-val tabular-nums" id="kpiPolicy">0 / 50</div>
+        </div>
+        <span class="badge badge-success" id="kpiPolicyPct">0%</span>
+      </div>
+      <div class="kpi-card tone-cyan">
+        <div>
+          <div class="kpi-label">真题正确率 / 错题本</div>
+          <div class="kpi-val tabular-nums" id="kpiExam">0%</div>
+        </div>
+        <span class="badge badge-warning tabular-nums" id="kpiWrong">错题 0</span>
+      </div>
+      <div class="kpi-card tone-cyan">
+        <div>
+          <div class="kpi-label">中队学情本地档案</div>
+          <div class="kpi-val tabular-nums" id="kpiRoster">0 人</div>
+        </div>
+        <span class="badge badge-water">纯离线</span>
+      </div>
+    </section>
+
+    <!-- 模块切换导航 -->
+    <nav class="tabs-bar no-print">
+      <div class="tabs-strip" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="cases" onclick="switchTab('cases')">案例研讨 AB角 <span class="badge tabular-nums" id="tabCountCases">10</span></button>
+        <button type="button" class="tab-btn" data-tab="talks" onclick="switchTab('talks')">谈心谈话情景 <span class="badge tabular-nums" id="tabCountTalks">8</span></button>
+        <button type="button" class="tab-btn" data-tab="policies" onclick="switchTab('policies')">政策挖空默背 <span class="badge tabular-nums" id="tabCountPolicies">54</span></button>
+        <button type="button" class="tab-btn" data-tab="docs" onclick="switchTab('docs')">八大章全书库 <span class="badge tabular-nums" id="tabCountDocs">61</span></button>
+        <button type="button" class="tab-btn" data-tab="calendar" onclick="switchTab('calendar')">2027大年清单 <span class="badge tabular-nums" id="tabCountCalendar">12</span></button>
+        <button type="button" class="tab-btn" data-tab="questions" onclick="switchTab('questions')">真题刷题与错题 <span class="badge tabular-nums" id="tabCountQuestions">74</span></button>
+        <button type="button" class="tab-btn" data-tab="roster" onclick="switchTab('roster')">中队学情盲测 <span class="badge tabular-nums" id="tabCountRoster">0</span></button>
+        <button type="button" class="tab-btn" data-tab="a4" onclick="switchTab('a4')">复盘笔记与候考 A4 <span class="badge tabular-nums" id="tabCountNotes">1</span></button>
+      </div>
+    </nav>
+
+    <!-- 主内容渲染容器 -->
+    <main id="mainView" class="no-print"></main>
+
+    <!-- 打印专用挂载区 -->
+    <section id="printSheetRoot" style="display:none;"></section>
+  </div>
+
+  <!-- 新增/编辑复盘卡片与内置卡片弹窗 -->
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal-panel">
+      <div class="card-head" style="margin-bottom:12px;">
+        <h3 class="section-title" id="modalTitle">新增训练营复盘卡片</h3>
+        <button type="button" class="btn btn-sm" onclick="closeModal('editorModal')">关闭</button>
+      </div>
+      <form id="editorForm" onsubmit="submitEditorForm(event)">
+        <input type="hidden" id="editMode" value="note" />
+        <input type="hidden" id="editId" value="" />
+        <div class="form-row">
+          <label for="editCategory">分类标签</label>
+          <input type="text" id="editCategory" class="input" required placeholder="如：导师点评复盘 / 案例金句 / 法条补漏" />
+        </div>
+        <div class="form-row">
+          <label for="editCardTitle">卡片标题</label>
+          <input type="text" id="editCardTitle" class="input" required />
+        </div>
+        <div class="form-row">
+          <label for="editContent" id="editContentLabel">核心要点内容</label>
+          <textarea id="editContent" class="textarea" rows="7" required></textarea>
+        </div>
+        <div class="form-row" id="editExtraWrap" style="display:none;">
+          <label for="editExtra" id="editExtraLabel">海大与个人实战迁移要点</label>
+          <textarea id="editExtra" class="textarea" rows="3"></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button type="button" class="btn" onclick="closeModal('editorModal')">取消</button>
+          <button type="submit" class="btn btn-primary">保存并同步本地文件</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 录入/编辑中队学生档案弹窗 -->
+  <div class="modal-backdrop" id="studentModal">
+    <div class="modal-panel">
+      <div class="card-head" style="margin-bottom:12px;">
+        <h3 class="section-title" id="stuModalTitle">录入中队学生学情档案</h3>
+        <button type="button" class="btn btn-sm" onclick="closeModal('studentModal')">关闭</button>
+      </div>
+      <form id="studentForm" onsubmit="submitStudentForm(event)">
+        <input type="hidden" id="stuEditId" value="" />
+        <div class="detail-grid">
+          <div class="form-row">
+            <label for="stuName">姓名</label>
+            <input type="text" id="stuName" class="input" required />
+          </div>
+          <div class="form-row">
+            <label for="stuNo">学号</label>
+            <input type="text" id="stuNo" class="input" required />
+          </div>
+          <div class="form-row">
+            <label for="stuDorm">区队与寝室号</label>
+            <input type="text" id="stuDorm" class="input" placeholder="如：一区队 · 304寝" />
+          </div>
+          <div class="form-row">
+            <label for="stuOrigin">籍贯 / 民族</label>
+            <input type="text" id="stuOrigin" class="input" placeholder="如：山东潍坊 · 汉族" />
+          </div>
+          <div class="form-row">
+            <label for="stuPolitics">政治面貌与职务</label>
+            <input type="text" id="stuPolitics" class="input" placeholder="如：共青团员 · 区队长" />
+          </div>
+          <div class="form-row">
+            <label for="stuGpa">学业绩点 / 四六级情况</label>
+            <input type="text" id="stuGpa" class="input" placeholder="如：GPA 3.42 · CET4已过" />
+          </div>
+          <div class="form-row full" style="grid-column:1/-1;">
+            <label for="stuFocus">家庭经济、心理摸排与重点帮扶记录</label>
+            <textarea id="stuFocus" class="textarea" rows="3" placeholder="如：国家助学金二等；加入科创夜校小组；性格稳重"></textarea>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+          <button type="button" class="btn" onclick="closeModal('studentModal')">取消</button>
+          <button type="submit" class="btn btn-primary">保存至本地浏览器</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 本地署名与单位自定义弹窗 -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal-panel" style="max-width:420px;">
+      <div class="card-head" style="margin-bottom:12px;">
+        <h3 class="section-title">自定义本机单位与署名</h3>
+        <button type="button" class="btn btn-sm" onclick="closeModal('profileModal')">关闭</button>
+      </div>
+      <form onsubmit="submitProfileForm(event)">
+        <div class="form-row">
+          <label for="profUnit">所属院校与带班单位</label>
+          <input type="text" id="profUnit" class="input" placeholder="如：航海工科中队" />
+        </div>
+        <div class="form-row">
+          <label for="profOwner">备赛人署名（仅存于本机）</label>
+          <input type="text" id="profOwner" class="input" placeholder="如：一线辅导员" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button type="button" class="btn" onclick="resetProfileLocal()">恢复默认</button>
+          <button type="submit" class="btn btn-primary">保存至本机</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./static/app.js?v=20261230b"></script>
+</body>
+</html>

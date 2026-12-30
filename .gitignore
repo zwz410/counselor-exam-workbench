@@ -1,0 +1,6 @@
+data/user_state.json
+knowledge_base/05_训练营新增复盘笔记.md
+__pycache__/
+*.pyc
+*.tmp
+.DS_Store
